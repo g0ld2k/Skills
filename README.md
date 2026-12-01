@@ -18,7 +18,7 @@ Repository guidance owns project constraints and verification commands.
 | `simplify` | Optional focused review or requested cleanup. |
 | `prune-comments` | Remove low-value comments while preserving useful maintenance knowledge. |
 | `github-repo-setup` | Explicitly selected: apply the squash-only, ruleset-gated GitHub setup to a repository. |
-| `unslop` | Audit a named iPhone, iPad, Mac, or web interface. Refine it on request and redesign it only with explicit authorization. |
+| `unslop` | Apply Damir Sokolovsky’s design redline workflow to a named native iPhone, iPad, or Mac interface or responsive website. Start with product-specific art direction and nine design passes. Audit by default, refine on request, and redesign only with explicit authorization. |
 
 The three everyday skills do not automatically call every other skill. User
 intent and existing authorization take precedence over workflow preferences.

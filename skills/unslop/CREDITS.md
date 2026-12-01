@@ -14,9 +14,18 @@ available, without warranties. See section 5 of the
 for the full disclaimer and limitation of liability. Attribution conveys
 no endorsement by the original author.
 
-This adaptation makes audit the default and bases findings on evidence from
-the named interface. It adds separate iPhone/iPad, Mac, and web guidance,
-scopes refinement and redesign to the user's authorization, and emphasizes
-preserving functional behavior. It omits the upstream capture and story
-rendering tools, HTML examples and images, image provider setup and generation
-workflow, and upstream installation and update instructions.
+This adaptation retains Unslop's design redline workflow, including
+product-specific art direction and its nine passes for spacing, color, icons,
+copy, type, layout, details, visuals, and motion. It adapts the upstream
+guidance on design tokens, signs of slop, visual composition, and
+right-to-left layouts.
+
+The adaptation adds guidance for native iPhone, iPad, and Mac interfaces and
+responsive web. It makes evidence-based, read-only audit the default, scopes
+refinement and redesign to the user's authorization, and preserves established
+product behavior within that scope.
+
+The package ships written guidance and display metadata without scripts or
+integrations. It excludes upstream live capture and story production, HTML
+examples and reference images, image-provider setup and generation workflows,
+and upstream installation and update instructions.

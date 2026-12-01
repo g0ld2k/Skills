@@ -1,4 +1,4 @@
 interface:
   display_name: "Unslop"
-  short_description: "Audit an interface and suggest focused improvements"
-  default_prompt: "Use $unslop to audit the interface I specify and suggest the smallest useful improvements."
+  short_description: "Audit a design with Unslop’s art direction and nine passes"
+  default_prompt: "Use $unslop to audit the interface I specify using Damir Sokolovsky’s design redline workflow. Set a product-specific art direction, apply the nine passes with the relevant native iPhone, iPad, Mac, or responsive web guidance, and report evidence-backed findings and proposed corrections. Keep the audit read-only."

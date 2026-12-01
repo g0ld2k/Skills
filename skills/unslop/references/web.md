@@ -1,5 +1,32 @@
 # Responsive web
 
+## Design decisions
+
+- **Fit the composition to the page.** On a landing page, use one product
+  scene or a real preview to make the headline's promise tangible. Give the
+  headline and main action a calm space beside it. At narrow widths, place
+  the preview after the actions in reading order and compose it around one
+  legible view of the product. In a working app, give the useful content the
+  emphasis. For example, give a stockout trend the main span of an inventory
+  dashboard, with a labeled accent line for the warehouse under review and
+  quieter comparison lines.
+- **Reflow the hierarchy.** Use the project's CSS tokens to give repeated
+  components a consistent rhythm. Let content determine the breakpoint where
+  a split wraps or a chart legend moves below its plot. Use logical properties
+  and the document's `lang` and `dir` when supporting right-to-left locales.
+  Keep visual and source order aligned so focus follows the layout.
+  [W3C — Right-to-left text in HTML](https://www.w3.org/International/questions/qa-html-dir.en),
+  [WCAG 2.2 — Focus Order](https://www.w3.org/TR/WCAG22/#focus-order)
+- **Style the interaction states.** Keep keyboard focus conspicuous when
+  removing glows or flattening cards. Use a real button for an action and a
+  link for navigation. Keep hover supplemental, and make transitions
+  specific to useful feedback. The CSS `prefers-reduced-motion` query can
+  suppress nonessential movement while keeping the resulting state clear.
+  [WCAG 2.2 — Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible),
+  [W3C technique C39](https://www.w3.org/WAI/WCAG22/Techniques/css/C39)
+
+## Verify the affected interaction
+
 - **Reflow and zoom.** If content can clip or fall behind fixed UI, test the
   affected viewport and zoom. WCAG 2.2 AA reflow checks vertically scrolling
   content at an equivalent width of 320 CSS px and horizontally scrolling

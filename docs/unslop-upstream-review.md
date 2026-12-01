@@ -24,6 +24,10 @@ exploitability claims. [Upstream tree](https://github.com/heydamir/unslop/tree/6
 
   Upstream documents optional provider setup and asks for consent before generation. The reviewed tree contains no configured provider or automatic upload. The package omits provider setup and generation guidance because the audit workflow needs neither a service connection nor a paid generation request. [Visuals guidance](https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop/references/visuals.md#L44-L60)
 
+- **Design references and effects**
+
+  The adaptation retains the written redline passes, signs of slop, visual composition, token examples, and right-to-left guidance. Upstream also embeds an animated canvas implementation in its effects reference. The skill keeps the art-direction advice for existing assets, such as using duotone to match a palette, and omits the renderer and animation loop. [Upstream effects](https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/skills/unslop/references/effects.md) · [Adapted visuals](../skills/unslop/references/visuals.md)
+
 - **Installation and updates**
 
   The upstream README offers mutable-branch installs and optional marketplace auto-updates. The package omits the upstream install and update instructions and metadata so the pinned review stays tied to the source used for the adaptation. [Upstream README](https://github.com/heydamir/unslop/blob/620163eedb3529d9cd23a3994ed8d287d06f760d/README.md#L7-L59)

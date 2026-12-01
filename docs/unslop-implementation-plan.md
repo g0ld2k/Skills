@@ -1,5 +1,12 @@
 # Unslop implementation plan
 
+The first implementation followed the plan below. Review of PR #91 clarified
+that someone familiar with Unslop should recognize its redline workflow and
+be able to use its design passes on mobile. Evaluate the design
+direction and the concrete corrections on both a native app and a responsive
+site. The [evaluation record](2026-11-30-unslop-evaluation.md) distinguishes
+that comparison from the earlier usability checks.
+
 Deliver one installable skill that audits a named interface by default, refines it when asked, and redesigns it only with explicit authorization. Preserve functional behavior unless the user authorizes the change. The approved platform references are `references/iOS.md` for iPhone and iPad, `references/macos.md` for Mac, and `references/web.md` for responsive web. Route by surface: a web form in Safari on iPad uses the web reference.
 
 ## Ownership and order
