@@ -9,12 +9,14 @@ import sys
 import unittest
 from pathlib import Path
 from types import ModuleType
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "plugin.json"
 SCHEMA = ROOT / "schemas" / "agent-plugins" / "1.0.0" / "plugin.schema.json"
 SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+UNSLOP = ROOT / "skills" / "unslop"
 
 
 def load_script(name: str) -> ModuleType:
@@ -104,7 +106,7 @@ class RepositoryShapeTests(unittest.TestCase):
             {path.name for path in skill_dirs},
             {"adversarial-review", "commit-message", "github-repo-setup", "pr-comment-review",
              "prune-comments", "pull-request", "simplify", "test-adequacy-review",
-             "testflight-notes"},
+             "testflight-notes", "unslop"},
         )
 
     def test_generated_packaging_layer_is_absent(self) -> None:
@@ -152,6 +154,53 @@ class RepositoryShapeTests(unittest.TestCase):
                     any(expected in error for error in errors),
                     f"{mutation} produced {errors}",
                 )
+
+
+class UnslopPackagingTests(unittest.TestCase):
+    def test_standalone_directory_contains_only_guidance_metadata_and_credits(self) -> None:
+        for path in UNSLOP.rglob("*"):
+            name = path.relative_to(UNSLOP).as_posix()
+            with self.subTest(path=name):
+                self.assertFalse(path.is_symlink())
+                if path.is_dir():
+                    continue
+                self.assertTrue(path.is_file())
+                self.assertTrue(path.suffix == ".md" or name == "agents/openai.yaml")
+                self.assertFalse(path.stat().st_mode & 0o111)
+
+    def test_attribution_is_discoverable_in_both_distributions(self) -> None:
+        skill = (UNSLOP / "SKILL.md").read_text(encoding="utf-8")
+        credits = (UNSLOP / "CREDITS.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertRegex(skill, r"\]\((?:\./)?CREDITS\.md\)")
+        self.assertIn("(skills/unslop/CREDITS.md)", readme)
+        self.assertIn("Damir Sokolovsky", credits)
+        self.assertIn("620163eedb3529d9cd23a3994ed8d287d06f760d", credits)
+        self.assertIn("https://creativecommons.org/licenses/by/4.0/", credits)
+        self.assertNotIn("license", read_json(MANIFEST))
+
+    def test_validator_requires_cc_by_only_for_unslop(self) -> None:
+        validator = load_script("validate-skills-repo")
+        errors: list[str] = []
+        validator.validate_skills(errors)
+        self.assertEqual(errors, [])
+        parse_frontmatter = validator.parse_frontmatter
+
+        def swap_licenses(path: Path) -> tuple[dict[str, object], str | None]:
+            data, error = parse_frontmatter(path)
+            if path.parent.name == "unslop":
+                data["license"] = "MIT"
+            elif path.parent.name == "commit-message":
+                data["license"] = "CC-BY-4.0"
+            return data, error
+
+        with patch.object(validator, "parse_frontmatter", swap_licenses):
+            validator.validate_skills(errors)
+
+        self.assertCountEqual(errors, [
+            "skills/commit-message/SKILL.md: license must be MIT",
+            "skills/unslop/SKILL.md: license must be CC-BY-4.0",
+        ])
 
 
 class ExplicitOnlyInvocationTests(unittest.TestCase):

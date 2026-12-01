@@ -227,8 +227,9 @@ def validate_skills(errors: list[str]) -> list[str]:
             errors.append(f"skills/{name}/SKILL.md: name must match directory")
         if not SKILL_NAME_RE.match(name):
             errors.append(f"skills/{name}/: directory name must be kebab-case")
-        if frontmatter.get("license") != "MIT":
-            errors.append(f"skills/{name}/SKILL.md: license must be MIT")
+        expected_license = "CC-BY-4.0" if name == "unslop" else "MIT"
+        if frontmatter.get("license") != expected_license:
+            errors.append(f"skills/{name}/SKILL.md: license must be {expected_license}")
         if "tools" in frontmatter:
             errors.append(f"skills/{name}/SKILL.md: tools frontmatter is not allowed")
         if "allowed-tools" in frontmatter:

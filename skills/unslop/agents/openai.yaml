@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unslop"
+  short_description: "Audit an interface and suggest focused improvements"
+  default_prompt: "Use $unslop to audit the interface I specify and suggest the smallest useful improvements."
