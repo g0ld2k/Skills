@@ -1,0 +1,4 @@
+interface:
+  display_name: "TestFlight Release"
+  short_description: "Build and distribute verified TestFlight releases"
+  default_prompt: "Use $testflight-release to prepare and distribute a TestFlight build for this app. Verify the notes and group assignments for each platform."
