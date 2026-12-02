@@ -1,9 +1,9 @@
 # g0ld2k Skills
 
-Focused personal skills for PR authoring, review feedback, GitHub repo setup and
-release notes, with small compatibility and on-demand tools. The harness owns
-general planning, delegation and branch orchestration; repository guidance owns
-project constraints and verification commands.
+Focused personal skills for PR authoring, review feedback, GitHub repo setup,
+release notes, and interface audits, with small compatibility and on-demand
+tools. The harness owns general planning, delegation and branch orchestration.
+Repository guidance owns project constraints and verification commands.
 
 ## Skills
 
@@ -19,6 +19,7 @@ project constraints and verification commands.
 | `simplify` | Optional focused review or requested cleanup. |
 | `prune-comments` | Remove low-value comments while preserving useful maintenance knowledge. |
 | `github-repo-setup` | Explicitly selected: apply the squash-only, ruleset-gated GitHub setup to a repository. |
+| `unslop` | Apply Damir Sokolovsky’s design redline workflow to a named native iPhone, iPad, or Mac interface or responsive website. Start with product-specific art direction and nine design passes. Audit by default, refine on request, and redesign only with explicit authorization. |
 
 The three everyday skills do not automatically call every other skill. User
 intent and existing authorization take precedence over workflow preferences.
@@ -44,6 +45,21 @@ checks both for the explicitly selected `github-repo-setup`.
 `scripts/sync-shared-conventions.py` and drift-checked. This deliberate duplication
 keeps a single-skill installation self-contained. Consumers are discovered from
 entrypoint links to `references/conventions.md`.
+
+## License
+
+The bundle includes MIT-licensed repository material and skills under the
+[root LICENSE](LICENSE), plus the `unslop` adaptation under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Damir Sokolovsky
+created the upstream skill. In the bundle, see
+[`skills/unslop/CREDITS.md`](skills/unslop/CREDITS.md) for his attribution,
+the source revision, and the adaptation notices.
+
+A standalone `unslop` distribution includes the entire
+[`skills/unslop/`](skills/unslop/) directory, with `CREDITS.md` beside
+`SKILL.md`. Keep them together when copying the skill. The
+[upstream review](docs/unslop-upstream-review.md) records the basis for the
+adaptation's scope.
 
 ## Install
 

@@ -1,14 +1,13 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "g0ld2k-skills",
-  "description": "Focused personal skills for PR authoring, review feedback, GitHub repo setup, cleanup, commit messages, and TestFlight releases.",
-  "version": "0.8.0",
+  "description": "Focused personal skills for PR authoring, review feedback, GitHub repo setup, cleanup, commit messages, TestFlight releases, and interface audits.",
+  "version": "0.9.0",
   "author": {
     "name": "Chris Golding"
   },
   "homepage": "https://github.com/g0ld2k/Skills",
   "repository": "https://github.com/g0ld2k/Skills",
-  "license": "MIT",
   "keywords": [
     "skills",
     "agent-skills",
