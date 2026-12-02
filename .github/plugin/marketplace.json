@@ -10,7 +10,7 @@
     {
       "name": "g0ld2k-skills",
       "description": "Focused personal skills for PR authoring, review feedback, GitHub repo setup, cleanup, commit messages, release notes, and interface audits.",
-      "version": "0.7.1",
+      "version": "0.8.0",
       "source": "."
     }
   ]
