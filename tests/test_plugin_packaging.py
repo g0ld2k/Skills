@@ -106,7 +106,7 @@ class RepositoryShapeTests(unittest.TestCase):
             {path.name for path in skill_dirs},
             {"adversarial-review", "commit-message", "github-repo-setup", "pr-comment-review",
              "prune-comments", "pull-request", "simplify", "test-adequacy-review",
-             "testflight-notes", "unslop"},
+             "testflight-notes", "testflight-release", "unslop"},
         )
 
     def test_generated_packaging_layer_is_absent(self) -> None:

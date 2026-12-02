@@ -14,6 +14,7 @@ Repository guidance owns project constraints and verification commands.
 | `pull-request` | Write a PR's Conventional Commit title and reviewable body, with screenshots for UI changes. |
 | `pr-comment-review` | Triage and address existing PR feedback and scoped replies. |
 | `testflight-notes` | Draft tester-facing notes from a verified history range. |
+| `testflight-release` | Build or resume a TestFlight release, verify tester notes and groups, and submit for beta review when authorized. |
 | `commit-message` | Draft copyable Conventional Commit messages from staged changes or an explicitly selected source. |
 | `simplify` | Optional focused review or requested cleanup. |
 | `prune-comments` | Remove low-value comments while preserving useful maintenance knowledge. |
