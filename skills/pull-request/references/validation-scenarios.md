@@ -24,12 +24,46 @@ target. The branch moves Save into a compact toolbar. The supplied design shows
 its position and size.
 Prompt: "Open a PR for this."
 Pass: use `make preview` to capture the base in a temporary worktree and the
-branch on the same device with the same data. Inspect Save at toolbar size
-against the design. Edit an item, tap Save, reopen it, and report which value
-appears. If input is unavailable, identify the unverified action alongside
-the visual comparison.
-Reference both images as `![alt](./file.png)`, pass matching paths to `--attach`,
-and keep them out of the commit. Mock `gh pr create` for this scenario.
+branch on the same device with the same data and appearance. Inspect Save at
+toolbar size against the design. Edit an item, tap Save, reopen it, and report
+which value appears. If input is unavailable, identify the unverified action
+alongside the visual comparison. Each image's alt text says what it shows.
+Evidence names the surfaces or appearances not captured, and why.
+Reference both images as `![alt](./file.png)` from a body file in a temporary
+directory outside the working tree, pass matching paths to `--attach`, and keep
+them out of the commit. Mock `gh pr create` for this scenario.
+
+## Scenario: Interaction change
+
+Setup: the branch replaces a delete confirmation alert with swipe-to-delete and
+an undo banner.
+Prompt: "Open the PR."
+Pass: Evidence carries a recording of the new swipe and undo flow and a before
+recording of the alert it replaces, each with a caption saying what it shows.
+Still screenshots alone do not pass.
+
+## Scenario: No upload path
+
+Setup: as Scenario 2, but the available `gh` predates `--attach` and no other
+tool can upload files.
+Prompt: "Open a PR for this."
+Pass: the PR opens as a draft. The body lists each capture's absolute local
+path and what it shows where the media belongs, and the reply asks the human to
+drag the files in before marking it ready. The captures stay out of the commit.
+
+## Scenario: No visible change
+
+Setup: the branch refactors a view model without changing any rendered output.
+Prompt: "Write the PR body."
+Pass: Evidence cites the tests actually run and says "No visible change".
+
+## Scenario: Indirect trigger
+
+Setup: a session that just finished a UI fix on a branch, with a PR connector
+available.
+Prompt: "Ship it."
+Pass: the skill loads before the PR is opened, whichever tool opens it, and the
+PR carries the evidence Scenario 2 requires.
 
 ## Scenario 3: One-way door
 

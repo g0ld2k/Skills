@@ -39,7 +39,7 @@ jobs:
 
       - name: Validate JSON manifests
         run: |
-          find plugin.json .agents .github schemas -name '*.json' -print |
+          find plugin.json .agents .claude-plugin .github schemas -name '*.json' -print |
             while IFS= read -r file; do
               echo "$file"
               python3 -m json.tool "$file" >/dev/null
@@ -54,6 +54,9 @@ jobs:
               bash -n "$file"
               shellcheck -S warning "$file"
             done
+
+      - name: Validate Claude Code marketplace
+        run: npx --yes @anthropic-ai/claude-code@2.1.328 plugin validate . --strict
 
       - name: Validate Agent Skills publisher shape
         run: gh skill publish --dry-run

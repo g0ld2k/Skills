@@ -1,6 +1,6 @@
 ---
 name: pull-request
-description: Use when writing a PR title or body, or opening or updating a PR.
+description: Use before opening a pull request or writing or editing its title or body, with any tool (`gh pr create`, `gh pr edit`, an API or connector). Covers the screenshots and screen recordings a UI change requires.
 license: MIT
 metadata:
   forked-from:
@@ -29,8 +29,11 @@ Use this template for writing the PR body:
 
 ## Evidence
 
-- **Before:** <screenshot/output/failing test run>
-  **After:** <screenshot/output/passing test run>
+- **Before:** <screenshot/recording/output/failing test run>
+  **After:** <screenshot/recording/output/passing test run>
+
+<UI change: surfaces, appearances or accessibility settings not captured, and why>
+<no UI change: No visible change>
 
 ## Merge Danger
 
@@ -64,11 +67,25 @@ Concrete evidence that the change works. Show a before and after.
 
 For a logic change, show the relevant test as pseudocode and cite the observed test result or console output. Include both runs when you have failing and passing evidence.
 
-For a UI change, use the project's launch instructions or build configuration to run the app. Capture the base revision in a temporary `git worktree`, then capture the branch on the same device with the same data.
+A UI change is anything a person sees or operates: a screen, page, component, copy, symbol, animation, interaction or terminal output. It carries visual evidence in the PR body:
 
-Inspect the changed UI at the size people will see it and compare it with the supplied design reference when available. For an interactive change, perform the affected action and report what happened. In Evidence, describe what the screenshots show and identify any check you could not complete.
+- **Static change** (layout, color, copy, symbol): before and after screenshots of the same screen, on the same device, with the same appearance and data.
+- **Flow, animation or interaction change**: a screen recording of the new behaviour, plus a before recording when it replaces existing behaviour.
+- **Terminal output**: the same command's before and after output as text blocks serves as the screenshots.
 
-Keep the images out of the commit. Reference each in the PR body as `![alt](./after.png)`. For `gh pr create` or `gh pr edit`, pass the matching path with `--attach './after.png#alt text'` (gh 2.102 or later).
+Capture with the repo's own instructions (`AGENTS.md`, README or build configuration): the base revision in a temporary `git worktree`, the branch in the working checkout. Inspect the changed UI at the size people will see it and compare it with the supplied design reference when available. For an interactive change, perform the affected action and report what happened.
+
+Under the media, name each surface, appearance or accessibility setting the change reaches that you did not capture (another device size, dark mode, a larger text size, a screen reader) and why. Give every image alt text that says what it shows, such as `Settings in dark mode with Save in the toolbar`. Video takes no alt text, so give each recording a one-line caption saying what it shows.
+
+A PR with no UI change says "No visible change" under Evidence.
+
+#### Attaching media
+
+Media goes in the PR body, never in the commit. Keep the files beside the body file in a temporary directory outside the working tree. Reference each image as `![alt](./after.png)` and pass every file to `gh pr create` or `gh pr edit` as `--attach './after.png#alt text'` (gh 2.102 or later; paths resolve from the `--body-file` directory). When the PR was opened with a tool that cannot attach, add the media afterwards with `gh pr edit --attach`.
+
+When no available tool can upload, open the PR as a draft. Where each file belongs, list its absolute local path and what it shows, then ask the human to drag the files into the body and mark the PR ready.
+
+The media step is done when the body shows a `github.com/user-attachments` URL for every captured file, or the PR is a draft that lists every file awaiting upload.
 
 ### Merge Danger
 
