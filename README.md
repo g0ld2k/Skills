@@ -11,7 +11,7 @@ Repository guidance owns project constraints and verification commands.
 | --- | --- |
 | `adversarial-review` | Challenge unnecessary complexity using simplicity and correctness perspectives. |
 | `test-adequacy-review` | Find low-quality tests worth strengthening, replacing, or removing, and missing behavioral coverage. |
-| `pull-request` | Write a PR's Conventional Commit title and reviewable body, with screenshots for UI changes. |
+| `pull-request` | Open or update a PR with a Conventional Commit title and reviewable body. UI changes carry before and after screenshots or screen recordings in the PR, never in the commit. |
 | `pr-comment-review` | Triage and address existing PR feedback and scoped replies. |
 | `testflight-notes` | Draft tester-facing notes from a verified history range. |
 | `testflight-release` | Build or resume a TestFlight release, verify tester notes and groups, and submit for beta review when authorized. |
