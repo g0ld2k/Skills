@@ -391,17 +391,25 @@ def validate_marketplace_adapters(manifest: dict, errors: list[str]) -> None:
     # Each adapter declares a different entry shape, so the mirrored fields are
     # per-adapter. A field listed here is required: treating its absence as
     # "synchronized" would let a deletion pass while a replacement is caught.
+    # Claude Code requires relative sources to start with "./"; the others use ".".
     adapters = {
         ".agents/plugins/marketplace.json": (
             lambda entry: entry.get("source", {}).get("path"),
+            ".",
             (),
         ),
         ".github/plugin/marketplace.json": (
             lambda entry: entry.get("source"),
+            ".",
+            ("version", "description"),
+        ),
+        ".claude-plugin/marketplace.json": (
+            lambda entry: entry.get("source"),
+            "./",
             ("version", "description"),
         ),
     }
-    for rel, (source_of, mirrored_fields) in adapters.items():
+    for rel, (source_of, root, mirrored_fields) in adapters.items():
         adapter = load_json(ROOT / rel, errors)
         if adapter is None:
             continue
@@ -410,8 +418,8 @@ def validate_marketplace_adapters(manifest: dict, errors: list[str]) -> None:
             errors.append(f"{rel}: plugins must list exactly the root manifest's '{name}'")
             continue
         entry = entries[0]
-        if source_of(entry) != ".":
-            errors.append(f"{rel}: {name} source must point at the repository root '.'")
+        if source_of(entry) != root:
+            errors.append(f"{rel}: {name} source must point at the repository root '{root}'")
         for field in mirrored_fields:
             if field not in entry:
                 errors.append(f"{rel}: {name} must declare {field} to match plugin.json")

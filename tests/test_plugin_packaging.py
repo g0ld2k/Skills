@@ -110,25 +110,37 @@ class RepositoryShapeTests(unittest.TestCase):
         )
 
     def test_generated_packaging_layer_is_absent(self) -> None:
-        for stale in ("plugins", "packaging", ".claude-plugin"):
+        for stale in ("plugins", "packaging"):
             self.assertFalse((ROOT / stale).exists(), f"{stale}/ must not exist")
         self.assertFalse((ROOT / "scripts" / "generate-plugin-packages.py").exists())
+
+    def test_root_plugin_json_is_the_only_manifest(self) -> None:
+        """Claude Code treats the marketplace entry as the manifest when none exists."""
+        for duplicate in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+            self.assertFalse((ROOT / duplicate).exists(), f"{duplicate} must not exist")
+        self.assertEqual(
+            sorted(path.name for path in (ROOT / ".claude-plugin").iterdir()),
+            ["marketplace.json"],
+        )
 
     def test_marketplace_adapters_point_at_the_repository_root(self) -> None:
         codex = read_json(ROOT / ".agents" / "plugins" / "marketplace.json")
         copilot = read_json(ROOT / ".github" / "plugin" / "marketplace.json")
+        claude = read_json(ROOT / ".claude-plugin" / "marketplace.json")
 
         self.assertEqual([p["name"] for p in codex["plugins"]], ["g0ld2k-skills"])
         self.assertEqual(codex["plugins"][0]["source"]["path"], ".")
         self.assertEqual([p["name"] for p in copilot["plugins"]], ["g0ld2k-skills"])
         self.assertEqual(copilot["plugins"][0]["source"], ".")
+        # The install id is <entry name>@<marketplace name>.
+        self.assertEqual(claude["name"], "g0ld2k-skills")
+        self.assertEqual([p["name"] for p in claude["plugins"]], ["g0ld2k-skills"])
+        self.assertEqual(claude["plugins"][0]["source"], "./")
 
     def test_validator_catches_adapter_drift_from_the_root_manifest(self) -> None:
         """The generated packaging layer used to guarantee this by construction."""
         validator = load_script("validate-skills-repo")
-        adapter = ROOT / ".github" / "plugin" / "marketplace.json"
-        original = adapter.read_text(encoding="utf-8")
-        for mutation, expected in (
+        mutations = (
             ({"version": "9.9.9"}, "version must match"),
             ({"description": "drifted"}, "description must match"),
             ({"source": "./plugins/g0ld2k-skills"}, "source must point at"),
@@ -136,24 +148,30 @@ class RepositoryShapeTests(unittest.TestCase):
             # "synchronized" let a deletion through while catching a replacement.
             ({"version": None}, "must declare version"),
             ({"description": None}, "must declare description"),
+        )
+        for adapter in (
+            ROOT / ".github" / "plugin" / "marketplace.json",
+            ROOT / ".claude-plugin" / "marketplace.json",
         ):
-            with self.subTest(mutation=mutation):
-                data = json.loads(original)
-                for key, value in mutation.items():
-                    if value is None:
-                        data["plugins"][0].pop(key, None)
-                    else:
-                        data["plugins"][0][key] = value
-                adapter.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-                errors: list[str] = []
-                try:
-                    validator.validate_plugin_manifest(errors)
-                finally:
-                    adapter.write_text(original, encoding="utf-8")
-                self.assertTrue(
-                    any(expected in error for error in errors),
-                    f"{mutation} produced {errors}",
-                )
+            original = adapter.read_text(encoding="utf-8")
+            for mutation, expected in mutations:
+                with self.subTest(adapter=adapter.parent.name, mutation=mutation):
+                    data = json.loads(original)
+                    for key, value in mutation.items():
+                        if value is None:
+                            data["plugins"][0].pop(key, None)
+                        else:
+                            data["plugins"][0][key] = value
+                    adapter.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+                    errors: list[str] = []
+                    try:
+                        validator.validate_plugin_manifest(errors)
+                    finally:
+                        adapter.write_text(original, encoding="utf-8")
+                    self.assertTrue(
+                        any(expected in error for error in errors),
+                        f"{mutation} produced {errors}",
+                    )
 
 
 class UnslopPackagingTests(unittest.TestCase):

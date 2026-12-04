@@ -32,9 +32,12 @@ of Matt Pocock's `pr` skill, replaced `pr-generator` and `pr-closeout-loop` on
 
 This repository is one self-contained [Agent Plugins v1](https://agent-plugins.org/specification)
 plugin. `plugin.json` and `skills/<name>/SKILL.md` are the distributable source;
-there is no generated skill tree. The Codex `.agents/plugins/marketplace.json`
-and Copilot `.github/plugin/marketplace.json` adapters point at the root. The
+there is no generated skill tree. The Codex `.agents/plugins/marketplace.json`,
+Copilot `.github/plugin/marketplace.json` and Claude Code
+`.claude-plugin/marketplace.json` adapters point at the root. The
 manifest is validated against the pinned schema in `schemas/agent-plugins/`.
+Claude Code reads its manifest from `.claude-plugin/plugin.json`; with none
+there, its marketplace entry is the manifest, so it mirrors the version and description.
 
 An explicit-only skill carries both Claude's `disable-model-invocation: true`
 frontmatter and Codex's `policy.allow_implicit_invocation: false` in
@@ -83,6 +86,13 @@ copilot plugin marketplace add g0ld2k/Skills
 copilot plugin install g0ld2k-skills@g0ld2k-skills
 ```
 
+Claude Code marketplace:
+
+```bash
+claude plugin marketplace add g0ld2k/Skills
+claude plugin install g0ld2k-skills@g0ld2k-skills
+```
+
 Inspect skills before installation. Source changes do not themselves update an
 installed cache; record the installed source revision when diagnosing drift.
 
@@ -108,7 +118,8 @@ python3 -m unittest discover -s tests
 gh skill publish --dry-run
 ```
 
-CI also verifies shared-file drift, JSON/shell syntax and ShellCheck. The publisher
+CI also verifies shared-file drift, JSON/shell syntax, ShellCheck and
+`claude plugin validate . --strict`. The publisher
 command above validates only; it does not publish a release. Structural checks
 do not substitute for behavioral evidence or client/runtime testing.
 

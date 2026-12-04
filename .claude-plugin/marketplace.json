@@ -1,0 +1,18 @@
+{
+  "name": "g0ld2k-skills",
+  "owner": {
+    "name": "g0ld2k"
+  },
+  "description": "Marketplace for g0ld2k reusable agent skills.",
+  "plugins": [
+    {
+      "name": "g0ld2k-skills",
+      "description": "Focused personal skills for PR authoring, review feedback, GitHub repo setup, cleanup, commit messages, TestFlight releases, and interface audits.",
+      "version": "0.10.0",
+      "source": "./",
+      "author": {
+        "name": "Chris Golding"
+      }
+    }
+  ]
+}
