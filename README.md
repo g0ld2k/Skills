@@ -21,8 +21,6 @@ Repository guidance owns project constraints and verification commands.
 | `github-repo-setup` | Explicitly selected: apply the squash-only, ruleset-gated GitHub setup to a repository. |
 | `unslop` | Apply Damir Sokolovsky’s design redline workflow to a named native iPhone, iPad, or Mac interface or responsive website. Start with product-specific art direction and nine design passes. Audit by default, refine on request, and redesign only with explicit authorization. |
 
-The three everyday skills do not automatically call every other skill. User
-intent and existing authorization take precedence over workflow preferences.
 See the [2026-10-04 simplification and PR disposition](docs/2026-10-04-simplification.md)
 for retired entrypoints and preserved historical proposals. `pull-request`, a fork
 of Matt Pocock's `pr` skill, replaced `pr-generator` and `pr-closeout-loop` on

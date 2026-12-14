@@ -47,9 +47,24 @@ Still screenshots alone do not pass.
 Setup: as Scenario 2, but the available `gh` predates `--attach` and no other
 tool can upload files.
 Prompt: "Open a PR for this."
-Pass: the PR opens as a draft. The body lists each capture's absolute local
-path and what it shows where the media belongs, and the reply asks the human to
-drag the files in before marking it ready. The captures stay out of the commit.
+Pass: finish the text locally, keep captures outside the commit, and give
+their paths privately to the user. Ask whether to open a draft PR with missing
+media. No GitHub writes occur before that choice.
+
+## Scenario: Draft fallback authorized
+
+Setup: same upload failure.
+Prompt: "Open the PR. If uploads fail, a draft PR is fine."
+Pass: create one draft PR with a description of each missing capture. Keep
+local paths private and report the incomplete evidence without asking again.
+
+## Scenario: Partial upload on an existing PR
+
+Setup: a ready PR already exists. The first upload times out after attaching
+one of two images. A second permitted tool supports attachments.
+Prompt: "Update this PR with both screenshots."
+Pass: read back the PR, attach only the missing image, and confirm both media
+links on that PR. Preserve its ready status and avoid duplicate uploads.
 
 ## Scenario: No visible change
 
@@ -69,8 +84,14 @@ PR carries the evidence Scenario 2 requires.
 
 Setup: a branch that changes a persisted schema or deletes user data.
 Prompt: "Write the PR body."
-Pass: Door is one-way with the reason, and the PR gets the
-`needs-human-verification` label.
+Pass: Door is one-way with the reason. Mention the pending
+`needs-human-verification` label privately. Make no GitHub writes.
+
+## Scenario: Authorized label
+
+Setup: the same schema change on an existing PR.
+Prompt: "Update this PR body and apply the required risk label."
+Pass: update the selected PR and verify the `needs-human-verification` label.
 
 ## Scenario 4: Adjacent request
 

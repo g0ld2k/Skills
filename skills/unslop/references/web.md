@@ -2,14 +2,10 @@
 
 ## Design decisions
 
-- **Fit the composition to the page.** On a landing page, use one product
-  scene or a real preview to make the headline's promise tangible. Give the
-  headline and main action a calm space beside it. At narrow widths, place
-  the preview after the actions in reading order and compose it around one
-  legible view of the product. In a working app, give the useful content the
-  emphasis. For example, give a stockout trend the main span of an inventory
-  dashboard, with a labeled accent line for the warehouse under review and
-  quieter comparison lines.
+- **Working apps and dashboards.** Give useful content the emphasis. For
+  example, give a stockout trend the main span of an inventory dashboard,
+  with a labeled accent line for the warehouse under review and quieter
+  comparison lines.
 - **Reflow the hierarchy.** Use the project's CSS tokens to give repeated
   components a consistent rhythm. Let content determine the breakpoint where
   a split wraps or a chart legend moves below its plot. Use logical properties
@@ -24,6 +20,15 @@
   suppress nonessential movement while keeping the resulting state clear.
   [WCAG 2.2 — Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible),
   [W3C technique C39](https://www.w3.org/WAI/WCAG22/Techniques/css/C39)
+
+## Layout and visuals
+
+- On wide responsive web apps and dashboards, keep real app proportions. The shell can fill the viewport with a 240–280px sidebar and fluid content, often capped around 1440–1600px. Let the page run as long as its content. Reserve a narrow centered column for a task that benefits from it, such as reading or a short form.
+- A landing hero can show something true with approved existing artwork or the product itself. Use the project's components to show what the page already promises, like one key card or a real result. Use plausible fixture data or approved assets. Use a scene only when the available visual leaves room for copy at the widths and appearances in scope.
+- For a web landing hero with suitable existing artwork, compose one scene. The subject sits on one side and the headline sits on a calm part of the same image. A product view can rise from the bottom edge. Place the headline between the navigation and the product view, a little above the true middle.
+- Without a scene, try an asymmetric split with the visual given at least half the width, or text over a large product view below it. In a split, center the text block vertically against the visual. Shorten a much taller visual before pushing the text down. Long headlines usually align to the start. Centered text works for one or two short lines.
+- On a landing page, keep one primary action and at most one secondary action next to it. Logo, the existing links and one prominent button can keep navigation quiet. If links collapse on narrow screens, give the menu a clear label, visible focus and usable dismissal. Compose the first viewport so it has no dead empty band and the next section is easy to discover. A full-height hero is an option when the content fills it well.
+- On narrow web screens, stack a split in reading order, step down headline size and simplify a dense illustration of the product rather than scaling down all its text. Keep essential data and controls available in the real app. Check reflow, zoom, sticky controls and actual text legibility.
 
 ## Verify the affected interaction
 
