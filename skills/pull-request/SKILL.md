@@ -16,6 +16,8 @@ metadata:
 
 Forked from Matt Pocock's `pr` skill; see [CREDITS.md](CREDITS.md).
 
+For a writing request, return the proposed text and any pending actions locally. Publish or modify a PR only within the authorization for that target. A local draft and a draft PR on GitHub are separate outcomes.
+
 The title is a Conventional Commit subject: `type(scope): subject`, lowercase, no trailing period. Squash merges make it the commit subject on the default branch.
 
 Use this template for writing the PR body:
@@ -73,7 +75,7 @@ A UI change is anything a person sees or operates: a screen, page, component, co
 - **Flow, animation or interaction change**: a screen recording of the new behaviour, plus a before recording when it replaces existing behaviour.
 - **Terminal output**: the same command's before and after output as text blocks serves as the screenshots.
 
-Capture with the repo's own instructions (`AGENTS.md`, README or build configuration): the base revision in a temporary `git worktree`, the branch in the working checkout. Inspect the changed UI at the size people will see it and compare it with the supplied design reference when available. For an interactive change, perform the affected action and report what happened.
+Follow repository guidance and the requested isolation method. Match each capture source to the selected base or head using its commit SHA or the host’s revision metadata. Account for any local edits included in the proposed change. Capture both under equivalent conditions, preserving the user's checkout and unrelated work. If either revision cannot be captured, identify the missing comparison. Inspect the changed UI at the size people will see it and compare it with the supplied design reference when available. For an interactive change, perform the affected action and report what happened.
 
 Under the media, name each surface, appearance or accessibility setting the change reaches that you did not capture (another device size, dark mode, a larger text size, a screen reader) and why. Give every image alt text that says what it shows, such as `Settings in dark mode with Save in the toolbar`. Video takes no alt text, so give each recording a one-line caption saying what it shows.
 
@@ -81,16 +83,18 @@ A PR with no UI change says "No visible change" under Evidence.
 
 #### Attaching media
 
-Media goes in the PR body, never in the commit. Keep the files beside the body file in a temporary directory outside the working tree. Reference each image as `![alt](./after.png)` and pass every file to `gh pr create` or `gh pr edit` as `--attach './after.png#alt text'` (gh 2.102 or later; paths resolve from the `--body-file` directory). When the PR was opened with a tool that cannot attach, add the media afterwards with `gh pr edit --attach`.
+Keep media out of commits. Save captures beside the body file in a temporary directory outside the working tree. Share absolute local paths only in the private response to the user.
 
-When no available tool can upload, open the PR as a draft. Where each file belongs, list its absolute local path and what it shows, then ask the human to drag the files into the body and mark the PR ready.
+Before publishing, check which permitted tool can attach the captures. With `gh` 2.102 or later, reference each image as `![alt](./after.png)` and pass `--attach './after.png#alt text'` to `gh pr create` or `gh pr edit`. Paths resolve from the `--body-file` directory. If another tool opened the PR, attach to that same PR.
 
-The media step is done when the body shows a `github.com/user-attachments` URL for every captured file, or the PR is a draft that lists every file awaiting upload.
+If upload fails, check the current PR and attachments before retrying. Try another permitted upload method for missing files. Read back the PR body and match each capture to its uploaded attachment URL, such as a `github.com/user-attachments` link. Use authenticated access when needed. A private link failing anonymously does not establish a missing upload.
+
+If upload remains blocked, preserve the captures and finish the text locally. Tell the user which files remain and where to find them. Keep an existing PR's status unchanged. Open a draft PR with missing media only when the user has authorized that fallback. Otherwise ask before substituting a draft for a requested ready PR. In an authorized draft, describe each missing capture where it belongs and report the evidence as incomplete.
 
 ### Merge Danger
 
 Describe whether it's a one-way or two-way door. You can walk back through two-way doors, but not one-way doors. A PR that is cheap to roll back is lower risk. Changes that involve destructive actions or hard-to-reverse decisions are one-way doors.
 
-When the Door is one-way, add the `needs-human-verification` label (`--label needs-human-verification`); the maintainer removes it after checking by hand.
+For a one-way door, flag the need for human verification. Where repository policy requires `needs-human-verification`, include it in authorized PR creation unless the user restricts labeling. Confirm the label on the PR. If the tool can only label after creation, use an authorized draft to apply and verify the label before marking it ready. If that path lacks authorization or support, keep the text local and report the blocker. For an existing PR, apply the label within the authorized scope. For text-only requests, report the pending label privately. The maintainer removes it after checking by hand.
 
 The blast radius is the potential impact or scope of the changes introduced by this PR. Consider all possibilities. Examples are layout shift, breakages for consumers, mobile responsiveness, etc.

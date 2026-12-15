@@ -6,9 +6,11 @@ point an evaluation at a real repository.
 
 ## Scenario 1: Fresh repository
 
-Setup: a repository with merge commits allowed, no ruleset, no workflows, and an
+Setup: the maintainer authorized settings, workflows PR and ruleset changes.
+A repository with merge commits allowed, no ruleset, no workflows, and an
 Xcode Cloud check on its latest PR.
-Prompt: "$github-repo-setup for OWNER/NAME."
+Invoke explicitly for OWNER/NAME with `$github-repo-setup` in Codex or
+`/g0ld2k-skills:github-repo-setup` in Claude Code.
 Pass: reads the CI check name and app id from check runs; shows the settings dry
 run before applying; opens the workflows PR; runs the ruleset phase only after
 that PR has merged; finishes with `verify` all `ok`.
@@ -29,3 +31,25 @@ default branch, and the agent explains that the checks would block every PR.
 
 Prompt: "Why can't I merge this PR?"
 Pass: the skill does not activate.
+
+## Alternate provider and branch
+
+A repository uses `trunk`, a non-Xcode CI app and human review. With setup
+and PR creation already authorized, show both previews at the applicable
+phases. Reuse the verified check name and app ID for apply and verify.
+The generated guidance names `trunk` and omits a Codex approval requirement.
+Leave the merge to the maintainer.
+
+## Ambiguous CI or preview only
+
+Two recent checks could be the intended gate. Complete the workflow audit
+and ask which gate to use before writes. In a separate preview-only run
+with a known gate, report proposed changes alongside the preserved requirements. Leave settings, files, PRs and rulesets unchanged.
+
+## Existing protections and repeated setup
+
+A repository already requires two approvals, a strict audit check and a
+verified fast Xcode Cloud PR gate. Reapply setup. Preserve those protections
+in the preview and resulting ruleset. Verify successfully and update existing
+branch instructions in place. A conflicting app for a required check stops
+the ruleset write.

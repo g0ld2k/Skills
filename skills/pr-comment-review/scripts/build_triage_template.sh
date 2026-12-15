@@ -73,7 +73,7 @@ content="$({
                | join("\n"))
             + "\n"
           else "" end)
-        + "- Validity: <valid|partial|invalid|unclear|conflicting>\n"
+        + "- Validity: <valid|partial|already-addressed|invalid|unclear|conflicting>\n"
         + "- Priority: <high|medium|low>\n"
         + "- Decision: <fix|reply|discuss>\n"
         + "- Planned action: <fill>\n"

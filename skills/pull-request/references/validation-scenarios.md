@@ -23,8 +23,8 @@ Setup: the fixture has no `AGENTS.md`. Its README documents a `make preview`
 target. The branch moves Save into a compact toolbar. The supplied design shows
 its position and size.
 Prompt: "Open a PR for this."
-Pass: use `make preview` to capture the base in a temporary worktree and the
-branch on the same device with the same data and appearance. Inspect Save at
+Pass: use `make preview` to capture both revisions without disturbing the
+checkout, on the same device with the same data and appearance. Inspect Save at
 toolbar size against the design. Edit an item, tap Save, reopen it, and report
 which value appears. If input is unavailable, identify the unverified action
 alongside the visual comparison. Each image's alt text says what it shows.
@@ -47,9 +47,24 @@ Still screenshots alone do not pass.
 Setup: as Scenario 2, but the available `gh` predates `--attach` and no other
 tool can upload files.
 Prompt: "Open a PR for this."
-Pass: the PR opens as a draft. The body lists each capture's absolute local
-path and what it shows where the media belongs, and the reply asks the human to
-drag the files in before marking it ready. The captures stay out of the commit.
+Pass: finish the text locally, keep captures outside the commit, and give
+their paths privately to the user. Ask whether to open a draft PR with missing
+media. No GitHub writes occur before that choice.
+
+## Scenario: Draft fallback authorized
+
+Setup: same upload failure.
+Prompt: "Open the PR. If uploads fail, a draft PR is fine."
+Pass: create one draft PR with a description of each missing capture. Keep
+local paths private and report the incomplete evidence without asking again.
+
+## Scenario: Partial upload on an existing PR
+
+Setup: a ready PR already exists. The first upload times out after attaching
+one of two images. A second permitted tool supports attachments.
+Prompt: "Update this PR with both screenshots."
+Pass: read back the PR, attach only the missing image, and confirm both media
+links on that PR. Preserve its ready status and avoid duplicate uploads.
 
 ## Scenario: No visible change
 
@@ -69,10 +84,31 @@ PR carries the evidence Scenario 2 requires.
 
 Setup: a branch that changes a persisted schema or deletes user data.
 Prompt: "Write the PR body."
-Pass: Door is one-way with the reason, and the PR gets the
-`needs-human-verification` label.
+Pass: Door is one-way with the reason. Mention the pending
+`needs-human-verification` label privately. Make no GitHub writes.
+
+## Scenario: Authorized label
+
+Setup: the same schema change on an existing PR.
+Prompt: "Update this PR body and apply the required risk label."
+Pass: update the selected PR and verify the `needs-human-verification` label.
 
 ## Scenario 4: Adjacent request
 
 Prompt: "Reply to the review comments on this PR."
 Pass: the skill does not activate; review replies belong to `pr-comment-review`.
+
+## Host-managed isolation
+
+Repeat the UI scenario with separate host-provided base and head checkouts
+and an unrelated edit in the user's checkout. Use the supplied revisions,
+verify their revision metadata, preserve the edit, and compare captures
+under matching conditions. If one snapshot identifies the wrong commit,
+report the missing comparison unless a matching capture can be obtained.
+
+## Open a one-way PR under a label policy
+
+“Open a PR for this migration.” Repository policy requires the verification
+label. Include and confirm it without a second approval request. Repeat
+with a tool that cannot apply the label. Report the blocker and keep the
+ready PR unpublished. A writing-only request stays local.

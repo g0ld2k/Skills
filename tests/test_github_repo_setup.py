@@ -60,6 +60,7 @@ STUB_GH = textwrap.dedent(
 
 GHA = 15368
 XCODE_CLOUD = 117084
+CI_ARGS = ("--ci-check", CI_CHECK, "--ci-app-id", str(XCODE_CLOUD))
 
 
 def ruleset(rules: list[dict], include: str = "~DEFAULT_BRANCH", exclude: tuple = ()) -> dict:
@@ -150,18 +151,43 @@ class ApplyGithubSetupTests(unittest.TestCase):
         self.assertIn("needs-human-verification", writes["label"]["args"])
 
     def test_dry_run_writes_nothing(self) -> None:
-        for phase in (["settings"], ["ruleset", "--ci-check", CI_CHECK]):
+        for phase in (["settings"], ["ruleset", *CI_ARGS]):
             with self.subTest(phase=phase[0]):
                 result = self.run_script(configured_repo(), *phase, "--dry-run")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("would ", result.stdout)
                 self.assertEqual(self.writes(), [])
 
+    def test_ci_identity_is_required_before_contacting_github(self) -> None:
+        for phase in ("ruleset", "verify"):
+            for args in ((), ("--ci-app-id", "0"), ("--ci-app-id", "unknown")):
+                with self.subTest(phase=phase, args=args):
+                    result = self.run_script(configured_repo(), phase, "--ci-check", CI_CHECK, *args)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("--ci-app-id", result.stderr)
+                    self.assertEqual(self.log.read_text(), "")
+
+    def test_ruleset_uses_selected_app_and_default_branch(self) -> None:
+        fixtures = configured_repo()
+        fixtures[f"repos/{REPO}"]["default_branch"] = "trunk"
+        fixtures = {k.replace("?ref=main", "?ref=trunk"): v for k, v in fixtures.items()}
+        args = ("--ci-check", "unit", "--ci-app-id", "9876")
+        result = self.run_script(fixtures, "ruleset", *args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        [write] = self.writes()
+        rules = write["input"]["rules"]
+        checks = next(r for r in rules if r["type"] == "required_status_checks")
+        self.assertIn({"context": "unit", "integration_id": 9876},
+                      checks["parameters"]["required_status_checks"])
+        fixtures[f"repos/{REPO}/rulesets/7"] = ruleset(rules)
+        result = self.run_script(fixtures, "verify", *args)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_ruleset_waits_for_the_workflows_to_merge(self) -> None:
         fixtures = configured_repo()
         del fixtures[f"repos/{REPO}/contents/.github/workflows/pr-title.yml?ref=main"]
 
-        result = self.run_script(fixtures, "ruleset", "--ci-check", CI_CHECK)
+        result = self.run_script(fixtures, "ruleset", *CI_ARGS)
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("pr-title.yml", result.stderr)
@@ -174,7 +200,7 @@ class ApplyGithubSetupTests(unittest.TestCase):
              {"type": "pull_request", "parameters": {"required_approving_review_count": 1}}],
             include="refs/heads/main")
 
-        result = self.run_script(fixtures, "ruleset", "--ci-check", CI_CHECK)
+        result = self.run_script(fixtures, "ruleset", *CI_ARGS)
 
         self.assertEqual(result.returncode, 0, result.stderr)
         [write] = self.writes()
@@ -183,17 +209,55 @@ class ApplyGithubSetupTests(unittest.TestCase):
         self.assertEqual([r["type"] for r in rules].count("deletion"), 1)
         self.assertIn("required_signatures", [r["type"] for r in rules])
         pull_request = next(r for r in rules if r["type"] == "pull_request")
-        self.assertEqual(pull_request["parameters"]["required_approving_review_count"], 0)
+        self.assertEqual(pull_request["parameters"]["required_approving_review_count"], 1)
         checks = next(r for r in rules if r["type"] == "required_status_checks")
         self.assertIn({"context": CI_CHECK, "integration_id": XCODE_CLOUD},
                       checks["parameters"]["required_status_checks"])
         self.assertFalse(checks["parameters"]["strict_required_status_checks_policy"])
 
+    def test_stronger_review_and_check_requirements_survive_setup_and_verify(self):
+        fixtures = configured_repo()
+        current = fixtures[f"repos/{REPO}/rulesets/7"]["rules"]
+        review = current[2]["parameters"]
+        review.update(required_approving_review_count=2, require_code_owner_review=True,
+                      dismiss_stale_reviews_on_push=True, allowed_merge_methods=["merge", "squash"])
+        checks = current[4]["parameters"]
+        checks["strict_required_status_checks_policy"] = True
+        checks["required_status_checks"].append({"context": "audit", "integration_id": 456})
+        checks["required_status_checks"].pop(1)
+        self.assertEqual(self.run_script(fixtures, "verify", *CI_ARGS).returncode, 1)
+        preview = self.run_script(fixtures, "ruleset", *CI_ARGS, "--dry-run")
+        self.assertEqual(self.writes(), [])
+        self.assertIn("audit", preview.stdout)
+        result = self.run_script(fixtures, "ruleset", *CI_ARGS)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        [write] = self.writes()
+        updated = write["input"]["rules"]
+        params = {r["type"]: r.get("parameters") for r in updated}
+        self.assertEqual(params["pull_request"], {**review, "allowed_merge_methods": ["squash"]})
+        status = params["required_status_checks"]
+        self.assertTrue(status["strict_required_status_checks_policy"])
+        self.assertCountEqual(status["required_status_checks"], checks["required_status_checks"] +
+                              [{"context": "Label gate", "integration_id": GHA}])
+        fixtures[f"repos/{REPO}/rulesets/7"] = ruleset(updated)
+        result = self.run_script(fixtures, "verify", *CI_ARGS)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.run_script(fixtures, "ruleset", *CI_ARGS)
+        self.assertEqual(self.writes()[0]["input"]["rules"], updated)
+
+    def test_conflicting_provider_blocks_ruleset_write(self):
+        fixtures = configured_repo()
+        args = ("--ci-check", CI_CHECK, "--ci-app-id", "9876")
+        for phase in ("ruleset", "verify"):
+            result = self.run_script(fixtures, phase, *args)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(self.writes(), [])
+
     def test_ruleset_is_created_when_none_targets_the_default_branch(self) -> None:
         fixtures = configured_repo()
         fixtures[f"repos/{REPO}/rulesets/7"] = ruleset([], include="refs/heads/release")
 
-        result = self.run_script(fixtures, "ruleset", "--ci-check", CI_CHECK)
+        result = self.run_script(fixtures, "ruleset", *CI_ARGS)
 
         self.assertEqual(result.returncode, 0, result.stderr)
         [write] = self.writes()
@@ -205,11 +269,11 @@ class ApplyGithubSetupTests(unittest.TestCase):
         fixtures[f"repos/{REPO}/rulesets/7"] = ruleset(
             configured_rules(), include="~ALL", exclude=("refs/heads/main",))
 
-        result = self.run_script(fixtures, "verify", "--ci-check", CI_CHECK)
+        result = self.run_script(fixtures, "verify", *CI_ARGS)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("no ruleset targets the default branch", result.stdout)
 
-        result = self.run_script(fixtures, "ruleset", "--ci-check", CI_CHECK)
+        result = self.run_script(fixtures, "ruleset", *CI_ARGS)
         self.assertEqual(result.returncode, 0, result.stderr)
         [write] = self.writes()
         self.assertEqual((write["method"], write["endpoint"]), ("POST", f"repos/{REPO}/rulesets"))
@@ -220,20 +284,20 @@ class ApplyGithubSetupTests(unittest.TestCase):
                 fixtures = configured_repo()
                 del fixtures[missing]
 
-                result = self.run_script(fixtures, "ruleset", "--ci-check", CI_CHECK)
+                result = self.run_script(fixtures, "ruleset", *CI_ARGS)
 
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(self.writes(), [])
 
     def test_verify_passes_on_the_configured_repo_and_reports_drift(self) -> None:
-        result = self.run_script(configured_repo(), "verify", "--ci-check", CI_CHECK)
+        result = self.run_script(configured_repo(), "verify", *CI_ARGS)
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("drift", result.stdout)
 
         fixtures = configured_repo()
         fixtures[f"repos/{REPO}"]["allow_merge_commit"] = True
         del fixtures[f"repos/{REPO}/labels/needs-human-verification"]
-        result = self.run_script(fixtures, "verify", "--ci-check", CI_CHECK)
+        result = self.run_script(fixtures, "verify", *CI_ARGS)
         self.assertEqual(result.returncode, 1)
         self.assertIn("drift  repository settings", result.stdout)
         self.assertIn("drift  label", result.stdout)

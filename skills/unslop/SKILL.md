@@ -150,11 +150,7 @@ is a cue to investigate whether it belongs to the brand or was added as filler.
 ## 6. Layout
 
 - Keep the sections and their order within the user's scope. Inside a section, alignment and proportions may change when that makes the screen clearer. Preserve meaningful reading order and the path to the action.
-- On wide responsive web apps and dashboards, keep real app proportions. The shell can fill the viewport with a 240–280px sidebar and fluid content, often capped around 1440–1600px. Let the page run as long as its content. Reserve a narrow centered column for a task that benefits from it, such as reading or a short form.
-- For a web landing hero with suitable existing artwork, compose one scene. The subject sits on one side and the headline sits on a calm part of the same image. A product view can rise from the bottom edge. Place the headline between the navigation and the product view, a little above the true middle.
-- Without a scene, try an asymmetric split with the visual given at least half the width, or text over a large product view below it. In a split, center the text block vertically against the visual. Shorten a much taller visual before pushing the text down. Long headlines usually align to the start. Centered text works for one or two short lines.
-- On a landing page, keep one primary action and at most one secondary action next to it. Logo, the existing links and one prominent button can keep navigation quiet. If links collapse on narrow screens, give the menu a clear label, visible focus and usable dismissal. Compose the first viewport so it has no dead empty band and the next section is easy to discover. A full-height hero is an option when the content fills it well.
-- On narrow web screens, stack a split in reading order, step down headline size and simplify a dense illustration of the product rather than scaling down all its text. Keep essential data and controls available in the real app. Check reflow, zoom, sticky controls and actual text legibility. [Responsive web](references/web.md)
+- For dashboards, landing pages, and narrow viewports, use [responsive web layout guidance](references/web.md). Check that the main action and essential data remain available after reflow and zoom.
 - On iPhone, check safe areas and whether the keyboard covers the active field, error or primary action. On iPad, check regular and narrow widths with a detail or editor open. Use native navigation and let split layouts collapse while keeping the active selection, draft and Save or Cancel reachable. On Mac, preserve the panel or column structure that supports comparison and again check the active selection at the smallest supported window. [iOS and iPadOS](references/iOS.md), [macOS](references/macos.md)
 
 ## 7. Details
@@ -171,7 +167,7 @@ is a cue to investigate whether it belongs to the brand or was added as filler.
 
 - Decorative filler goes. Glossy blobs, orbs, nebulas, floating cubes, glowing grids and stock robots say little about most products. Look for what belongs to this product and what the user needs to see.
 - Dashboards and app screens get moments from the product itself. A chart drawn with care, figures set clearly, real product photos, or a status that feels alive can do the work. In mobile task flows, give inputs, results and validation the space they need first.
-- A landing hero can show something true with approved existing artwork or the product itself. Use the project's components to show what the page already promises, like one key card or a real result. Choose plausible fixture data or approved assets and keep names, totals and states consistent between views. Use a scene only when the available visual leaves room for copy at the widths and appearances in scope.
+- For landing pages, check the [hero composition](references/web.md) across widths and appearances. Keep fixture data, names, totals and states consistent between views.
 - Make the product view carry a moment, like a payment card that explains a spend figure, a chart with meaningful series or an object from the product's world. Keep labels and interactive controls as real interface elements. Let the layout stand on its own when suitable assets are unavailable. [Visuals](references/visuals.md)
 
 ## 9. Motion

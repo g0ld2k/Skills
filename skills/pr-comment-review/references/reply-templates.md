@@ -1,27 +1,11 @@
-# Reply Templates
+# Reply examples
 
-Keep replies concise and specific. Avoid generic acknowledgements with no action.
+Use the evidence specific to the thread. Include only verified details.
+Add a signature only when requested by the user or repository.
 
-## 1) Valid + Fixed
-
-`Good catch. I updated <what changed> in <file> and added/updated <test or validation>.`
-
-## 2) Valid + Alternative Implementation
-
-`Thanks for calling this out. I addressed the issue with <chosen approach> because <reason>, which preserves <constraint/behavior>.`
-
-## 3) Partial Validity
-
-`You're right about <valid part>. I adjusted <change>, and kept <unchanged part> because <reason>.`
-
-## 4) Invalid / Not Applicable
-
-`I reviewed this path and don't see the issue in the current branch state. If you're seeing a specific case, can you share a repro or file/line?`
-
-## 5) Needs Product/Design Decision
-
-`I can implement this either as <option A> or <option B>. Which direction do you prefer for this PR?`
-
-## Signature Guidance
-
-Use a signature only if the user/repo convention asks for it.
+- **Pushed fix.** “Commit `<sha>` handles empty imports before starting a transaction. The empty-file regression test passed.”
+- **Interim status, only when requested.** “The empty-file test passes with the local change. The fix hasn’t been pushed yet.”
+- **Already addressed.** “The original path allowed an empty import. Commit `<sha>` added the guard in `Importer.read`.”
+- **Partial agreement.** “Commit `<sha>` adds the missing bounds check. The existing retry stays because the server can return a transient error.”
+- **Disagreement.** “`parseCount` rejects negative values before this call. The boundary test exercises that rejection.”
+- **Decision needed.** “Skipping malformed rows preserves the rest of the import. Rejecting the file keeps it atomic. Which behavior should this importer guarantee?”

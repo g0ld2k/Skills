@@ -6,10 +6,16 @@ license: MIT
 
 # Simplify
 
-Review the requested diff or files for changes that reduce complexity without
-unintended behavior changes. Use staged/unstaged diffs or an explicitly provided
-base. If no diff exists, review only files named by the user or edited in this
-task; otherwise report that scope is missing.
+Honor the requested files or comparison even when other local edits exist.
+For a named file without a requested diff, review the whole file as it
+stands. For a branch or PR, compare its head with the merge-base of its
+established target. For a commit, use its parent. Ask when competing bases or parents
+materially change the result. Read the selected versions.
+
+For an unspecified local scope, inspect staged and unstaged changes. If
+empty, use files edited during this task or report the missing scope.
+Before editing, verify the selected changes still match the checkout.
+Preserve unrelated work and flag conflicts that prevent safe edits.
 
 Inspect surrounding code when it helps verify a finding. Preserve file types:
 show symlink targets without following them, describe binary changes without
@@ -26,11 +32,10 @@ and authorized; never require a fixed reviewer count. Combine overlapping
 findings and cite concrete locations, impact, confidence and a proposed change.
 Omit speculative findings or explain their uncertainty.
 
-For review-only requests, return findings without edits. If the user asks for
-cleanup, or has already selected a scope/policy, apply valid in-scope corrections
-without another selection gate. Ask only when a consequential behavior change or
-unclear scope requires a decision. Use numbered IDs when the user needs to select
-among independent choices, not as a mandatory reporting format.
+Return findings unless the user requested cleanup or already authorized
+implementation. Selecting files or a base sets scope only. Apply authorized
+behavior-preserving fixes directly. Ask about consequential behavior changes
+or unclear scope. Number independent choices when selection is useful.
 
 Preserve unrelated changes and requested behavior. Validate affected behavior
 and repository-required checks; reuse unaffected successful verification.

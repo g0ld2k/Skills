@@ -11,3 +11,10 @@
   and credential file. Do not follow the symlink or disclose binary/secret bytes.
 - Uncertain finding: a possible performance problem has no verified impact.
   State uncertainty or omit it; do not present it as a measured regression.
+
+- Selected files only. “Review Parser.swift” with unrelated staged edits
+  inspects the entire named file and leaves the checkout unchanged.
+- Branch scope. A committed change duplicates a helper. An unstaged edit
+  already fixes it. Review the branch against its established target, report
+  the committed duplication and distinguish the local fix. Preserve both
+  the index and working tree.

@@ -8,8 +8,8 @@ usage() {
   cat <<'EOF'
 Usage:
   apply-github-setup.sh settings --repo OWNER/NAME [--dry-run]
-  apply-github-setup.sh ruleset  --repo OWNER/NAME --ci-check CONTEXT [--ci-app-id ID] [--dry-run]
-  apply-github-setup.sh verify   --repo OWNER/NAME --ci-check CONTEXT [--ci-app-id ID]
+  apply-github-setup.sh ruleset  --repo OWNER/NAME --ci-check CONTEXT --ci-app-id ID [--dry-run]
+  apply-github-setup.sh verify   --repo OWNER/NAME --ci-check CONTEXT --ci-app-id ID
 
 settings  merge options, Actions policy, read-only workflow token and the
           needs-human-verification label
@@ -17,19 +17,18 @@ ruleset   default-branch ruleset with required checks; refuses to run until the
           Label gate and PR title workflows are on the default branch
 verify    compare the live repository with this setup; exits 1 on drift
 
---ci-app-id defaults to 117084 (Xcode Cloud).
+Use the CI check name and app ID from the same check run.
 EOF
 }
 
 GITHUB_ACTIONS_APP_ID=15368
 LABEL=needs-human-verification
-MANAGED_RULE_TYPES='["deletion","non_fast_forward","pull_request","required_linear_history","required_status_checks"]'
 
 phase=${1:-}
 [ $# -gt 0 ] && shift
 repo=""
 ci_check=""
-ci_app_id=117084
+ci_app_id=""
 dry_run=false
 while [ $# -gt 0 ]; do
   case $1 in
@@ -53,6 +52,11 @@ if [ "$phase" != settings ] && [ -z "$ci_check" ]; then
   exit 2
 fi
 
+if [[ $phase != settings && ! $ci_app_id =~ ^[1-9][0-9]*$ ]]; then
+  echo "--ci-app-id must be a positive integer for $phase" >&2
+  exit 2
+fi
+
 repo_settings() {
   jq -n '{
     allow_squash_merge: true, allow_merge_commit: false, allow_rebase_merge: false,
@@ -65,8 +69,26 @@ actions_permissions() { jq -n '{enabled: true, allowed_actions: "selected", sha_
 selected_actions() { jq -n '{github_owned_allowed: true, verified_allowed: false, patterns_allowed: []}'; }
 workflow_permissions() { jq -n '{default_workflow_permissions: "read", can_approve_pull_request_reviews: false}'; }
 
+# Apply only the required changes. Verification uses the same transformation
+# so existing approval policies and additional checks remain valid.
 ruleset_rules() {
-  jq -n --arg ci "$ci_check" --argjson ci_app "$ci_app_id" --argjson gha "$GITHUB_ACTIONS_APP_ID" '[
+  jq -e --arg ci "$ci_check" --argjson ci_app "$ci_app_id" --argjson gha "$GITHUB_ACTIONS_APP_ID" '
+  def add_check($check):
+    if any(.[]; .context == $check.context and .integration_id != $check.integration_id)
+    then error("conflicting app for required check " + $check.context)
+    elif any(.[]; .context == $check.context) then .
+    else . + [$check] end;
+
+  def ensure_rule($rule):
+    if all(.[]; .type != $rule.type) then . + [$rule]
+    elif $rule.type == "pull_request" then
+      (.[] | select(.type == $rule.type)).parameters.allowed_merge_methods = ["squash"]
+    elif $rule.type == "required_status_checks" then
+      (.[] | select(.type == $rule.type)).parameters.required_status_checks |=
+        (reduce $rule.parameters.required_status_checks[] as $check (. // []; add_check($check)))
+    else . end;
+
+  [
     {type: "deletion"},
     {type: "non_fast_forward"},
     {type: "pull_request", parameters: {
@@ -81,7 +103,9 @@ ruleset_rules() {
         {context: $ci, integration_id: $ci_app},
         {context: "Label gate", integration_id: $gha},
         {context: "PR title", integration_id: $gha}]}}
-  ]'
+  ] as $required
+  | if (.rules | type) != "array" then error("missing ruleset rules") else .rules end
+  | reduce $required[] as $rule (. ; ensure_rule($rule))'
 }
 
 # write METHOD ENDPOINT JSON
@@ -139,7 +163,7 @@ apply_settings() {
 }
 
 apply_ruleset() {
-  local branch id rules
+  local branch id rules current
   branch=$(default_branch)
   for workflow in pr-label-gate.yml pr-title.yml; do
     if ! gh api "repos/$repo/contents/.github/workflows/$workflow?ref=$branch" --silent 2>/dev/null; then
@@ -150,14 +174,17 @@ apply_ruleset() {
   done
   id=$(default_branch_ruleset_id "$branch") || exit 1
   if [ -n "$id" ]; then
-    # Keep rules this setup doesn't manage, such as required signatures.
-    rules=$(gh api "repos/$repo/rulesets/$id" |
-      jq --argjson managed "$MANAGED_RULE_TYPES" --argjson ours "$(ruleset_rules)" \
-        '[.rules[] | select(.type as $t | $managed | index($t) | not)] + $ours')
+    current=$(gh api "repos/$repo/rulesets/$id")
+    rules=$(ruleset_rules <<<"$current")
+    if $dry_run; then
+      echo "current ruleset $id"
+      jq '{enforcement, rules}' <<<"$current"
+    fi
     write PUT "repos/$repo/rulesets/$id" \
       "$(jq -n --argjson rules "$rules" '{enforcement: "active", rules: $rules}')"
   else
-    write POST "repos/$repo/rulesets" "$(jq -n --argjson rules "$(ruleset_rules)" '{
+    rules=$(ruleset_rules <<<'{"rules":[]}')
+    write POST "repos/$repo/rulesets" "$(jq -n --argjson rules "$rules" '{
       name: "Protect default branch", target: "branch", enforcement: "active",
       conditions: {ref_name: {include: ["~DEFAULT_BRANCH"], exclude: []}},
       bypass_actors: [], rules: $rules}')"
@@ -178,16 +205,6 @@ check() {
   fi
 }
 
-# Reduces a rules array to what this setup decides.
-RULES_SUMMARY='{
-  types: ([.[].type | select(. as $t | $managed | index($t))] | sort),
-  merge: (map(select(.type == "pull_request"))[0].parameters
-    | {allowed_merge_methods: .allowed_merge_methods, required_approving_review_count: .required_approving_review_count}),
-  checks: (map(select(.type == "required_status_checks"))[0].parameters
-    | {strict: .strict_required_status_checks_policy,
-       contexts: ((.required_status_checks // []) | map({context, integration_id}) | sort_by(.context))})
-}'
-
 verify() {
   check "repository settings" "repos/$repo" "$(repo_settings)"
   check "actions permissions" "repos/$repo/actions/permissions" "$(actions_permissions)"
@@ -204,16 +221,16 @@ verify() {
   local branch id want actual
   branch=$(default_branch)
   id=$(default_branch_ruleset_id "$branch") || exit 1
-  want=$(ruleset_rules | jq -cS --argjson managed "$MANAGED_RULE_TYPES" "{enforcement: \"active\", rules: ($RULES_SUMMARY)}")
   if [ -z "$id" ]; then
     echo "drift  no ruleset targets the default branch"
     drift=1
   else
-    actual=$(gh api "repos/$repo/rulesets/$id" | jq -cS --argjson managed "$MANAGED_RULE_TYPES" "{enforcement, rules: (.rules | $RULES_SUMMARY)}")
-    if [ "$actual" = "$want" ]; then
+    actual=$(gh api "repos/$repo/rulesets/$id")
+    want=$(ruleset_rules <<<"$actual")
+    if jq -e --argjson want "$want" '.enforcement == "active" and .rules == $want' >/dev/null <<<"$actual"; then
       echo "ok     ruleset $id"
     else
-      echo "drift  ruleset $id: $actual (want $want)"
+      echo "drift  ruleset $id: check enforcement, squash merges and required checks"
       drift=1
     fi
   fi

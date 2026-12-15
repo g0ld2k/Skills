@@ -1,6 +1,6 @@
-# Squash merges use the PR title as the commit subject on main, so the
+# Squash merges use the PR title as the commit subject on the default branch, so the
 # title must be a Conventional Commit subject: type(scope)!: subject.
-# The ruleset on main requires the "PR title" check.
+# The ruleset on the default branch requires the "PR title" check.
 # pull_request_target runs the default branch's copy of this file, so a PR
 # can't pass the check by editing it. It reads event metadata only: never
 # check out or run the PR's code here.

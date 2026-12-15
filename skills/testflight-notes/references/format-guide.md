@@ -26,7 +26,7 @@ Write one or two short, tester-facing sentences per bullet. Lead with observable
 
 ## Length budget
 
-Measure each block's contents independently, including its opening line, optional blurb, headers, bullets, spaces, and newlines. The hard limit is 4,000 characters per block; target at most 3,800. Fence delimiters and external platform labels do not count.
+Measure each block's contents independently, including its opening line, optional blurb, headers, bullets, spaces, and newlines. For TestFlight, keep each version within 4,000 characters. Aim for 3,800 unless the user sets another target. For other destinations, use their applicable limits. Fence delimiters and external platform labels do not count.
 
 If a block exceeds the budget, shorten secondary details, merge related improvements, then drop the lowest-impact improvements. Preserve high-impact fixes wherever possible.
 

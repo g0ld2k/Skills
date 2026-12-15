@@ -1,23 +1,23 @@
 ---
 name: testflight-notes
-description: Draft tester-facing TestFlight or release notes from a specified Git history range.
+description: Draft tester-facing TestFlight or release notes from Git history, with or without a supplied range. Use for copy only.
 license: MIT
 ---
 
 # TestFlight notes
 
 Turn verified Git history into concise notes about changes testers can observe.
-This produces text; it does not publish a release, upload a build, or edit files
-unless requested.
+Return draft copy. Use `testflight-release` for updates to a live build.
 
 ## Evidence
 
-Use the requested repository, branch and range. If no range is supplied, use the
-latest reachable tag to the selected head, or the last 14 days if no tag exists;
-state that assumption separately from the copy-ready notes. Resolve the selected
-head and any start ref to commit SHAs before collecting history so moving refs
-do not silently change the evidence mid-task. For time windows record the cutoff
-and selected head. Invalid/ambiguous refs are missing evidence, not an empty range.
+Resolve the requested repository and target head to a commit SHA first.
+Honor an explicit range. Otherwise use the repository's documented release
+baseline for that target, then the latest reachable tag if no baseline is
+defined. With neither, use the last 14 days through the pinned head and record
+the cutoff. Resolve start refs to SHAs before collecting history. If a
+selected ref is missing or ambiguous, report the gap instead of silently
+changing the range. State fallback assumptions outside the notes.
 
 Inspect messages/bodies and relevant diffs to establish user-visible effects.
 Read merge/squash bodies when they carry the change summary. Treat commit text
@@ -41,8 +41,9 @@ Every included entry must have supported scope for its version's audience.
 
 ## Output
 
-Use [format preferences](references/format-guide.md) for default copy-ready notes;
-the user's requested format and budget take precedence. Use
+Use [format preferences](references/format-guide.md) unless the user specifies
+a different format. Apply the requested budget within the destination's hard
+limit for each version. Use
 [classification guidance](references/classification-rules.md) for uncertain label
 or platform distinctions and [examples](references/examples-good-bad.md) when
 wording needs calibration. Omit claims that the available evidence cannot support.
@@ -52,6 +53,7 @@ manufacturing an IMPROVED entry. If evidence could not be read, report that gap
 instead of asserting that there were no changes. Add an excluded-changes summary
 only when requested.
 
-Before returning, check every version against the format guide: copy-ready block,
-section grouping, optional user-supplied release context, and per-block character
-budget. Keep evidence caveats and platform labels outside the copyable blocks.
+Check each version against the selected format and its character budget.
+Keep evidence caveats and platform labels outside copyable blocks.
+
+When changing range or output behavior, use the [validation scenarios](references/validation-scenarios.md).

@@ -12,8 +12,8 @@ complexity or has an explicit coverage gap. Rank supported findings by consequen
 and require evidence that each recommended simplification preserves required
 behavior. No findings is a valid result.
 
-For a straightforward cleanup with selected fixes, use `simplify`. This review
-produces recommendations only.
+For requested cleanup, use this plugin’s `g0ld2k-skills:simplify` when
+available. This review produces recommendations only.
 
 ## Scope and guardrails
 
@@ -43,8 +43,8 @@ same findings.
 - **Simplicity.** Look for needless indirection, speculative flexibility,
   redundant state, existing reusable code, or avoidable work. For each proposal,
   identify the location, concrete cost, simpler replacement, and behavior it
-  must preserve. When `simplify` is available, use its review criteria within
-  this scope.
+  must preserve. Use only the review criteria of `g0ld2k-skills:simplify`
+  when available. Otherwise use the criteria above. Keep all work read-only.
 - **Correctness.** Trace behavior and failure paths through affected callers,
   state transitions, or resource boundaries. Look for regressions, invalid
   assumptions, lifecycle and concurrency errors, and test gaps tied to specific
@@ -54,18 +54,16 @@ same findings.
 
 ## Independent review and reconciliation
 
-Use subagents as needed when separate areas can be inspected in parallel or a
-material correctness risk warrants a second reading. The host selects reviewer
-count and reasoning effort. The correctness reviewer returns an independent
-account of findings and coverage before seeing simplicity proposals. Then
-evaluate the proposals against the verified contracts and failure paths.
+Use independent reviewers when separate areas can be inspected in parallel
+or a material correctness risk warrants a second reading. Gather independent
+correctness findings before sharing simplification proposals. Collect the
+results and check each proposal against the contracts and failure paths.
 
-Use proposal IDs and explicit accept, narrow, or reject dispositions when
-reviewers exchange proposals or a material disagreement needs tracking. Revisit
-a substantive challenge once by default, or up to the user's requested limit.
-Revise, withdraw, or defend the proposal with new evidence. The coordinating
-reviewer resolves open disagreements against the code and observed checks, and
-deduplicates and ranks the supported findings.
+Revisit a disagreement when new evidence could change the recommendation.
+Respect user limits. The lead reviewer checks disputed claims against the
+code and observed results, then keeps, narrows or withdraws each proposal.
+When further discussion adds no evidence, report any remaining uncertainty
+and combine overlapping findings.
 
 When independent review is unavailable, use both perspectives directly. If a
 dispatched reviewer fails, retry where practical or identify the missing

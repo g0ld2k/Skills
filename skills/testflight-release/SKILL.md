@@ -1,31 +1,64 @@
 ---
 name: testflight-release
-description: Create, distribute, or resume a TestFlight build for an Apple app using Xcode Cloud or a signed build package. Coordinate tester notes, group assignments, and authorized Beta App Review. Use testflight-notes for notes-only requests.
+description: Build, upload, distribute or resume a TestFlight release. Update notes on an existing build, assign tester groups or submit for Beta App Review. Use testflight-notes for drafting copy alone.
 license: MIT
 ---
 
 # TestFlight release
 
-Use Ascot for Xcode Cloud, the sibling `testflight-notes` skill for tester copy, and `helm-asc` for App Store Connect. Follow the app's repository release guidance and the user's requested scope. Read [tool commands](references/operations.md) when identifying a workflow, recovering a release, or reading back notes.
+Follow the app's release guidance. [Identify the app](references/operations.md#identify-the-app), bundle
+ID, platforms and requested operations. Run only the applicable steps below.
+Use Ascot for Cloud and Helm for App Store Connect. Keep build, upload,
+notes, assignment, review submission and notification permissions separate.
+For external distribution, check the request and approved release record
+early for review authority and notification preference. Surface missing
+decisions while authorized build work proceeds. Hold only dependent actions.
 
-## Identify the release
+## Select the build
 
-- Resolve the repository, source ref, full commit SHA, App Store Connect app and bundle ID, requested platforms, distribution audience, and whether this is a new build or a resume. Fetch the requested branch and use a clean checkout at the selected commit if building locally. Use the verified release workflow for the app. An Xcode Cloud product ID and App Store Connect app ID identify different resources.
-- Discover groups from that app in Helm. Resolve any named groups or aliases. For "all groups," use all current groups within the requested audience. External groups require externally eligible builds. Establish whether Beta App Review and automatic notifications are authorized. Keep group assignment and review submission as explicit steps because Helm attach can submit automatically.
-- For a resume, locate the existing Cloud run or uploaded build using the supplied run ID, build number, or recorded release details. Match the app, platform, marketing version, and build ID before writing. Verify source provenance when building, updating notes, or releasing from a specified ref. Reconcile the current state of each requested operation and continue from the first unfinished one. If an earlier start or upload returned an ambiguous result, check current runs and builds before retrying.
+- **New build or upload.** Follow [build and upload](references/operations.md#build-and-upload).
+  Record the Cloud run ID and number when applicable.
+- **Resume.** Locate the recorded run or build using the release record, run ID or build number. Read back the state of each
+  requested operation per platform before retrying. After an uncertain start
+  or upload, reconcile runs and builds first. If the outcome remains unknown,
+  report it and preserve the identifiers for recovery.
+- **Existing build.** Use [build lookup](references/operations.md#finish-an-existing-build).
+  Match app, platform, marketing version, build number and build ID before
+  writing. Check processing, expiration and audience. Verify source provenance
+  for notes or a specified ref. Group assignment alone needs no Git history,
+  Cloud workflow lookup or notes baseline.
 
-For an existing build, run only the requested operations. Group assignment alone uses the build and group checks below.
+Before writing to a build, apply the existing-build checks above. For a new
+or resumed Cloud run, compare its source SHA with the pinned release SHA.
+Withhold App Store Connect changes until they match. Report both values
+on mismatch. Track the archive and required test actions to
+completion even if the build has processed. Prepare requested notes in
+parallel. Hold distribution until required actions pass. Investigate failures,
+distinguishing failed attempts from the final action result. Retry a confirmed
+transient failure only if a fresh build is authorized. Report recurring failures.
 
-## Prepare the build and notes
+## Complete requested operations
 
-1. Start or resume the authorized Xcode Cloud workflow and capture the run ID and number. Compare the run's source SHA with the pinned commit as soon as it is populated. If they differ, report both SHAs and withhold App Store Connect changes for that run. For a local build, follow the repository's archive, signing, export, and verification instructions. For an authorized signed upload, verify the app, version, build number, platforms, and source provenance, then use Helm's upload workflow.
-2. For a notes update, resolve the baseline while the build runs or before editing the existing build. Honor an explicit notes baseline first. For a replacement build, reuse the prior release's recorded notes baseline when requested. Otherwise, find the most recent externally distributed build with substantive tester notes for each requested platform. Use external group history to find candidates, verify they reached external testing, and read the actual notes. Upload recency, external eligibility, and an empty localization record each answer different questions. Look back across older builds as needed. Resolve the selected baseline to its source SHA using Cloud history or provenance from the release process. If a material baseline remains ambiguous after discovery, ask for the build or commit before publishing notes.
-3. Run the notes skill over each pinned baseline through the selected source SHA. For an app's first beta, use the notes skill's history fallback unless the user supplies a range. Use the final behavior across the range, including follow-ups and reversions. Store the exact notes and record their baseline and target SHAs as local release evidence. Use the requested locales, or follow the app's established notes locale.
-4. Track Cloud archive and required test actions through completion. A processed build can appear in App Store Connect while tests run. Investigate failing actions before distribution. Retry a confirmed transient failure when a fresh build is within scope. If the same failure recurs, report its evidence and the blocked step.
+Use [Helm commands and readbacks](references/operations.md#finish-an-existing-build).
+For a combined release, verify requested notes before assigning groups and
+reconcile group results before submission.
 
-## Distribute and verify
+- **Notes.** Resolve the [baseline per platform](references/operations.md#establish-the-notes-baseline).
+  Run `testflight-notes` through the verified source SHA. For a confirmed first
+  beta without an explicit range, use its history fallback. Save the exact
+  copy and range locally. Use requested locales or the app's established
+  locale. Write only missing or differing values and read back each locale.
+- **Groups.** Resolve the requested audience and attach only missing groups
+  with `--no-submit` because Helm can submit automatically. Verify each
+  membership against the platform build ID and reconcile partial failures.
+  Preserve unrelated assignments.
+- **Review.** Confirm submission authority and the automatic notification
+  choice from the request or approved release record. Check for pending review, active review or testing before submitting.
+  Verify the resulting review state and notification setting. Submission can
+  be complete while Apple's decision remains pending.
 
-1. Resolve processed builds in the correct app and version train. For a notes update, save and read back the notes for each build. On a resume, reuse matching notes and retry only missing or failed locales.
-2. Attach only missing group assignments with Helm's `--no-submit`. Verify each requested group's membership against the build IDs. Diagnose and reconcile per-group partial failures before submission.
-3. Submit only when authorized, using the authorized automatic notification setting. Read back the review or testing state. If the build is already waiting for review, in review, or in beta testing, reconcile that state before attempting another submission. Stop when the authorized steps are verified, or when a concrete blocker prevents progress. Apple review may continue after the submission succeeds.
-4. Report the applicable release evidence: source SHA, build number, platforms, notes baseline and copies, confirmed groups, review states, and notification configuration. Distinguish a successful Cloud action that logged failed test attempts from a failed action. Retain the app ID, Cloud run ID when applicable, platform build IDs, and pending steps so a later turn can resume.
+Report verified results and blockers for each requested platform and operation.
+Include applicable app, run and build IDs, build numbers, source and baseline,
+notes, memberships, review state and notification setting so work can resume.
+
+When changing release behavior, use the [validation scenarios](references/validation-scenarios.md).

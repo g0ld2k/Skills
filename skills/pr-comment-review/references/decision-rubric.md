@@ -7,7 +7,8 @@ including replies, against current code.
 
 - `valid`: Comment is correct and should be addressed.
 - `partial`: Concern is directionally right but details/solution need adjustment.
-- `invalid`: Concern is not applicable, stale, already addressed, or technically incorrect.
+- `already-addressed`: The concern applied to an earlier revision. Identify the change that addresses it on the current PR head.
+- `invalid`: The concern is technically incorrect or does not apply to the reviewed path.
 - `unclear`: intent cannot be determined from the thread; decision must be `discuss`.
 - `conflicting`: contradicts another active comment or review; decision must be `discuss`.
 
