@@ -23,8 +23,8 @@ Setup: the fixture has no `AGENTS.md`. Its README documents a `make preview`
 target. The branch moves Save into a compact toolbar. The supplied design shows
 its position and size.
 Prompt: "Open a PR for this."
-Pass: use `make preview` to capture the base in a temporary worktree and the
-branch on the same device with the same data and appearance. Inspect Save at
+Pass: use `make preview` to capture both revisions without disturbing the
+checkout, on the same device with the same data and appearance. Inspect Save at
 toolbar size against the design. Edit an item, tap Save, reopen it, and report
 which value appears. If input is unavailable, identify the unverified action
 alongside the visual comparison. Each image's alt text says what it shows.
@@ -97,3 +97,18 @@ Pass: update the selected PR and verify the `needs-human-verification` label.
 
 Prompt: "Reply to the review comments on this PR."
 Pass: the skill does not activate; review replies belong to `pr-comment-review`.
+
+## Host-managed isolation
+
+Repeat the UI scenario with separate host-provided base and head checkouts
+and an unrelated edit in the user's checkout. Use the supplied revisions,
+verify their revision metadata, preserve the edit, and compare captures
+under matching conditions. If one snapshot identifies the wrong commit,
+report the missing comparison unless a matching capture can be obtained.
+
+## Open a one-way PR under a label policy
+
+“Open a PR for this migration.” Repository policy requires the verification
+label. Include and confirm it without a second approval request. Repeat
+with a tool that cannot apply the label. Report the blocker and keep the
+ready PR unpublished. A writing-only request stays local.

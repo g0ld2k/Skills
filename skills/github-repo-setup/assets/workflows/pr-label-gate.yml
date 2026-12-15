@@ -1,6 +1,6 @@
 # Blocks merging, including auto-merge, while a PR carries the
 # needs-human-verification label. Removing the label re-runs the check.
-# The ruleset on main requires the "Label gate" check.
+# The ruleset on the default branch requires the "Label gate" check.
 # pull_request_target runs the default branch's copy of this file, so a PR
 # can't pass the gate by editing it. It reads event metadata only: never
 # check out or run the PR's code here.

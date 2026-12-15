@@ -44,18 +44,24 @@ continue authorized diagnosis and report the blocker without claiming success.
 
 ## Reply and finish
 
-Ground replies in what changed, validation, or a reasoned disagreement. Use
-[reply examples](references/reply-templates.md) when wording is unclear. Re-fetch
-each target before posting: confirm repository/PR/root identity, complete current
+For local-only fixes, report validation and pending replies privately to the
+user. Hold fix replies until the change is verified on the remote PR head.
+Post interim status only when requested. Continue independent discussion
+replies within scope. Cite the published change whoever authored it. Reassess any
+affected conclusions if the head moved. For disagreement, explain the
+contract and the code path that supports it. Use [reply examples](references/reply-templates.md)
+when wording is unclear.
+
+Re-fetch each target before posting. Confirm repository/PR/root identity, complete current
 conversation, and unresolved state. Re-triage changed feedback; skip resolved
 threads and an equivalent reply already posted. A preview or dry run establishes
 payload correctness, not new permission.
 
 The bundled posting helper expects the complete unresolved inventory. For a
-single-thread request use a scoped connector/API operation with the same identity
+single thread or a subset of ready replies, use a scoped connector/API operation with the same identity
 and freshness checks; do not fabricate unrelated replies to satisfy the helper.
-The helper does not resolve threads. Resolve only when separately authorized,
-the fix and required validation are confirmed, and current discussion supports it.
+The helper does not resolve threads. Resolve only with separate authorization,
+a fix verified on the PR, passing required checks and supporting discussion.
 Do not auto-resolve unclear or conflicting feedback.
 
 Report fixes, reply-only/discussion items, actual validation, confirmed commits or

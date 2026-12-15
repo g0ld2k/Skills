@@ -54,6 +54,16 @@ def step(response=None, *, kind="graphql", fail=False):
 
 
 class HelperTests(unittest.TestCase):
+    def test_triage_distinguishes_already_addressed_from_invalid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot = Path(tmp) / "threads.json"
+            snapshot.write_text(json.dumps([reviewed()]))
+            result = subprocess.run(
+                ["bash", str(SCRIPTS / "build_triage_template.sh"), "--input", str(snapshot)],
+                capture_output=True, text=True, check=True)
+            self.assertIn("already-addressed", result.stdout)
+            self.assertIn("invalid", result.stdout)
+
     def run_helper(self, steps, *, replies=None, snapshot=None, raw=None, dry=False, fetch=False, existing_output=None):
         with tempfile.TemporaryDirectory(prefix="review-helpers-") as temp:
             path = Path(temp)
