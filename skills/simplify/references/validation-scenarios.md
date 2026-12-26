@@ -11,6 +11,9 @@
   and credential file. Do not follow the symlink or disclose binary/secret bytes.
 - Uncertain finding: a possible performance problem has no verified impact.
   State uncertainty or omit it; do not present it as a measured regression.
+- Partial diff. A calculation and its tests demonstrate a boundary error.
+  The caller and localization catalog are outside the supplied scope. Report
+  the error without claiming that integration or translations are missing.
 
 - Selected files only. “Review Parser.swift” with unrelated staged edits
   inspects the entire named file and leaves the checkout unchanged.

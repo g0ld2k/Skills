@@ -31,6 +31,8 @@ Review a small diff directly. Delegate independent portions only when useful
 and authorized; never require a fixed reviewer count. Combine overlapping
 findings and cite concrete locations, impact, confidence and a proposed change.
 Omit speculative findings or explain their uncertainty.
+For a partial diff, do not report missing integration or supporting resources
+as defects solely because they are outside the supplied scope.
 
 Return findings unless the user requested cleanup or already authorized
 implementation. Selecting files or a base sets scope only. Apply authorized
